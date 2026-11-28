@@ -206,8 +206,18 @@ FIELDS = (("seats", "open seats"), ("enrolled", "enrolled"), ("cap", "capacity")
 
 
 def enrolled_courses():
-    """config enrolled: {"ECE 3058": 28256, ...} — courses you're registered in → your CRN."""
-    return {str(k): str(v) for k, v in (CFG.get("enrolled") or {}).items()}
+    """config enrolled: {"ECE 3058": 28256, ...} — courses you're registered in → your CRN.
+    A value may also be {crn: 29622, title: "Drones"} to only watch sections whose title matches
+    (for special-topics numbers like ECE 4803 that hold many unrelated courses)."""
+    out = {}
+    for k, v in (CFG.get("enrolled") or {}).items():
+        out[str(k)] = str(v["crn"]) if isinstance(v, dict) else str(v)
+    return out
+
+
+def enrolled_title_filter(course):
+    v = (CFG.get("enrolled") or {}).get(course)
+    return (v.get("title") or "").lower() if isinstance(v, dict) else ""
 
 
 def _slots(times):
@@ -390,6 +400,9 @@ def run_once(api, st):
         key = f"{term}:{c}"
         secs = api.sections(term, *c.split())
         if not secs: continue
+        tf = enrolled_title_filter(c)
+        if tf:
+            secs = {k: v for k, v in secs.items() if k == enrolled[c] or tf in (v.get("title") or "").lower()}
         alt_section_alerts(term, c, enrolled[c], st["courses"].get(key), secs, st)
         st["courses"][key] = secs
         time.sleep(random.uniform(0.3, 1.0))

@@ -24,6 +24,7 @@ enrolled:
   ECE 3030: 26114    # A TR 2:00-3:15 Narayanan
   PHIL 3109: 32178   # CC MW 9:30-10:20 Clinkenbeard
   ECE 3005: 26857    # A WF 11:00 Bourgeois
+  ECE 4803: {crn: 29622, title: "Drones"}   # CSD TR 9:30-10:45 Zonouz — only Cybersecurity of Drones sections
 
 # Registration date reminders → Telegram + email once at `at` (ET). Skipped if >6h late.
 reminders:
